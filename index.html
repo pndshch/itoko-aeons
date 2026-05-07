@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0f0a1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>イトコ何億年｜Cousins: How Many Aeons Ago?</title>
+<meta name="description" content="ふたつの生き物の「最後の共通祖先」はいつ？ 40億年の家族写真を3分でめくるブラウザゲーム。">
+<meta property="og:title" content="イトコ何億年 — Cousins: How Many Aeons Ago?">
+<meta property="og:description" content="あなたとマツタケは何年前に別れた？ 40億年の家系図を3分でめくる。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pndshch.github.io/itoko-aeons/">
+<style>
+:root {
+  --bg-0: #07050f;
+  --bg-1: #110a26;
+  --bg-2: #261447;
+  --bg-3: #4a1c5e;
+  --bg-4: #d36a4a;
+  --ink: #f8f4ec;
+  --ink-2: #c9bfd9;
+  --ink-3: #6b5c8a;
+  --gold: #ffd166;
+  --pink: #ff85a1;
+  --jade: #7be3a4;
+  --warn: #ff6b6b;
+  --era-cz: #7be3a4;
+  --era-mz: #5cb6ff;
+  --era-pz: #b88cff;
+  --era-pr: #ff85a1;
+  --era-ar: #ffd166;
+  --shadow: 0 6px 24px rgba(0,0,0,.45);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0;
+  width: 100%; min-height: 100vh; min-height: 100dvh;
+  background: var(--bg-0);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+  overflow-x: hidden;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+body {
+  background:
+    radial-gradient(ellipse at 50% -10%, var(--bg-3) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 110%, var(--bg-4) 0%, transparent 50%),
+    linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 60%, var(--bg-2) 100%);
+  background-attachment: fixed;
+}
+#app {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh; min-height: 100dvh;
+  padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.lang-toggle {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 8px);
+  right: 14px;
+  z-index: 30;
+  background: rgba(255,255,255,.08);
+  color: var(--ink-2);
+  border: 1px solid rgba(255,255,255,.12);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  cursor: pointer;
+  letter-spacing: .04em;
+  backdrop-filter: blur(6px);
+}
+.lang-toggle:active { transform: scale(.96); }
+
+/* ========= Title screen ========= */
+.screen { display: none; flex: 1; flex-direction: column; }
+.screen.active { display: flex; }
+#screen-title {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 48px 8px;
+  gap: 18px;
+}
+.title-art {
+  font-size: 64px;
+  line-height: 1;
+  margin: 12px 0;
+  filter: drop-shadow(0 4px 12px rgba(0,0,0,.5));
+  position: relative;
+}
+.title-art .a, .title-art .b { display: inline-block; transition: transform .8s ease; }
+.title-art .a { transform: translateX(-12px) rotate(-8deg); }
+.title-art .b { transform: translateX(12px) rotate(8deg); }
+.title-art .arrow {
+  display: inline-block; font-size: 24px; opacity: .55; transform: translateY(-12px); margin: 0 4px;
+  color: var(--gold);
+}
+@keyframes breathe {
+  0%, 100% { transform: translateX(-12px) rotate(-8deg) scale(1); }
+  50%      { transform: translateX(-8px)  rotate(-4deg) scale(1.05); }
+}
+@keyframes breathe2 {
+  0%, 100% { transform: translateX(12px) rotate(8deg) scale(1); }
+  50%      { transform: translateX(8px)  rotate(4deg) scale(1.05); }
+}
+.title-art .a { animation: breathe 4.5s ease-in-out infinite; }
+.title-art .b { animation: breathe2 4.5s ease-in-out infinite .3s; }
+
+h1.brand {
+  font-size: 30px;
+  letter-spacing: .04em;
+  margin: 0;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--gold), var(--pink) 60%, #d8b4ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.brand-en {
+  font-size: 13px;
+  color: var(--ink-3);
+  letter-spacing: .12em;
+  margin-top: -4px;
+  text-transform: uppercase;
+}
+.lede {
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.7;
+  max-width: 28em;
+  margin: 18px auto 8px;
+}
+.lede strong { color: var(--ink); font-weight: 700; }
+.btn {
+  appearance: none;
+  border: 0;
+  background: linear-gradient(135deg, var(--gold), #ff9e4f);
+  color: #2a1500;
+  padding: 16px 32px;
+  border-radius: 999px;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  cursor: pointer;
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255,255,255,.4);
+  transition: transform .15s ease;
+  margin-top: 16px;
+}
+.btn:active { transform: scale(.97); }
+.btn-secondary {
+  background: rgba(255,255,255,.08);
+  color: var(--ink);
+  border: 1px solid rgba(255,255,255,.18);
+  box-shadow: none;
+}
+.title-credit {
+  margin-top: 28px;
+  font-size: 11px;
+  color: var(--ink-3);
+  letter-spacing: .08em;
+}
+
+/* ========= Game screen ========= */
+#screen-game { padding: 0; }
+.topbar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 4px 4px;
+  font-size: 12px;
+  color: var(--ink-2);
+  letter-spacing: .04em;
+}
+.topbar .round { font-weight: 700; }
+.topbar .score { font-weight: 800; color: var(--gold); }
+.dots {
+  display: flex; gap: 6px; justify-content: center; margin-top: 4px; margin-bottom: 8px;
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.15); transition: all .3s; }
+.dot.active { background: var(--gold); transform: scale(1.3); }
+.dot.done { background: var(--jade); }
+
+.creatures {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 8px 6px;
+  gap: 8px;
+}
+.creature {
+  flex: 1;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+  border-radius: 18px;
+  padding: 18px 8px 12px;
+  border: 1px solid rgba(255,255,255,.08);
+  position: relative;
+  overflow: hidden;
+}
+.creature::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.08), transparent 60%);
+  pointer-events: none;
+}
+.creature .em {
+  font-size: 56px;
+  display: block;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,.4));
+  margin-bottom: 4px;
+  animation: float 3.4s ease-in-out infinite;
+}
+.creature.b .em { animation-delay: .8s; }
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.creature .name {
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 600;
+  margin-top: 2px;
+}
+.creature .name-en {
+  font-size: 10px;
+  color: var(--ink-3);
+  margin-top: 2px;
+  letter-spacing: .04em;
+}
+.versus {
+  font-size: 22px;
+  color: var(--gold);
+  font-weight: 800;
+  margin: 0 -2px;
+  filter: drop-shadow(0 0 8px rgba(255,209,102,.4));
+  animation: pulse 2.5s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: .8; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+
+.question {
+  font-size: 14px;
+  color: var(--ink-2);
+  text-align: center;
+  margin: 14px 4px 6px;
+  line-height: 1.5;
+}
+.question strong { color: var(--gold); }
+
+/* timeline */
+.timeline-wrap {
+  padding: 8px 8px;
+  position: relative;
+}
+.guess-readout {
+  text-align: center;
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--ink);
+  font-feature-settings: "tnum";
+  letter-spacing: .02em;
+  margin: 4px 0 8px;
+  min-height: 36px;
+}
+.guess-readout .unit { font-size: 14px; color: var(--ink-3); margin-left: 4px; font-weight: 600; }
+.guess-readout .era-tag {
+  display: inline-block; font-size: 11px; padding: 3px 10px; border-radius: 999px;
+  margin-left: 8px; vertical-align: 5px; font-weight: 700; letter-spacing: .04em;
+}
+.guess-readout.you-tag .era-tag { background: rgba(255,255,255,.12); color: var(--ink); }
+
+.timeline {
+  position: relative;
+  height: 44px;
+  background: linear-gradient(90deg,
+    var(--era-cz) 0%, var(--era-cz) var(--cz),
+    var(--era-mz) var(--cz), var(--era-mz) var(--mz),
+    var(--era-pz) var(--mz), var(--era-pz) var(--pz),
+    var(--era-pr) var(--pz), var(--era-pr) var(--pr),
+    var(--era-ar) var(--pr), var(--era-ar) 100%);
+  border-radius: 12px;
+  margin: 4px 0 6px;
+  cursor: ew-resize;
+  touch-action: none;
+  overflow: visible;
+  box-shadow: inset 0 2px 8px rgba(0,0,0,.3);
+}
+.timeline-mask {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(0,0,0,.3) 0%, transparent 35%, transparent 65%, rgba(0,0,0,.3) 100%);
+  pointer-events: none;
+}
+.era-labels {
+  display: flex; justify-content: space-between;
+  font-size: 9px; color: var(--ink-3);
+  margin: 0 2px; letter-spacing: .02em;
+  font-weight: 600;
+}
+.era-labels span { opacity: .8; }
+.handle {
+  position: absolute;
+  top: -8px; bottom: -8px;
+  width: 6px;
+  background: var(--ink);
+  border-radius: 4px;
+  pointer-events: none;
+  box-shadow: 0 0 0 3px rgba(0,0,0,.4), 0 0 12px rgba(255,255,255,.5);
+  transform: translateX(-50%);
+  transition: left .03s linear;
+}
+.handle::before {
+  content: '';
+  position: absolute;
+  top: -12px; left: 50%;
+  width: 0; height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 10px solid var(--ink);
+  transform: translateX(-50%);
+}
+.actual-marker {
+  position: absolute;
+  top: -8px; bottom: -8px;
+  width: 4px;
+  background: var(--gold);
+  border-radius: 3px;
+  pointer-events: none;
+  box-shadow: 0 0 12px rgba(255,209,102,.8), 0 0 24px rgba(255,209,102,.4);
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity .4s ease, left .8s cubic-bezier(.2,.7,.3,1);
+}
+.actual-marker.show { opacity: 1; }
+.actual-marker::after {
+  content: '✦';
+  position: absolute; bottom: -22px; left: 50%; transform: translateX(-50%);
+  font-size: 14px; color: var(--gold);
+  text-shadow: 0 0 8px rgba(255,209,102,.6);
+}
+.tick-major {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 1px;
+  background: rgba(0,0,0,.25);
+  pointer-events: none;
+}
+.tick-major .tlabel {
+  position: absolute;
+  top: calc(100% + 16px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  font-feature-settings: "tnum";
+  letter-spacing: .02em;
+}
+
+.confirm-row {
+  display: flex; gap: 10px; padding: 14px 8px 10px;
+}
+.confirm-row .btn { flex: 1; margin: 0; padding: 14px; font-size: 15px; }
+
+/* reveal panel */
+.reveal {
+  margin: 4px 8px 0;
+  background: linear-gradient(180deg, rgba(255,209,102,.08), rgba(255,255,255,.03));
+  border: 1px solid rgba(255,209,102,.25);
+  border-radius: 16px;
+  padding: 16px 14px;
+  display: none;
+  animation: rise .5s ease;
+}
+.reveal.show { display: block; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px);} to { opacity:1; transform: translateY(0);} }
+.reveal-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 8px;
+}
+.reveal-head .lbl { font-size: 11px; color: var(--ink-3); letter-spacing: .08em; text-transform: uppercase; }
+.reveal-head .pts {
+  font-size: 22px; font-weight: 800; color: var(--gold);
+  font-feature-settings: "tnum";
+}
+.reveal-actual {
+  font-size: 18px; color: var(--ink); font-weight: 700; margin-bottom: 4px;
+  font-feature-settings: "tnum";
+}
+.reveal-actual .name { color: var(--gold); }
+.reveal-error {
+  font-size: 12px; color: var(--ink-3); margin-bottom: 12px;
+}
+.reveal-fact {
+  font-size: 13px; color: var(--ink-2); line-height: 1.65;
+  padding: 10px 0 4px;
+  border-top: 1px solid rgba(255,255,255,.08);
+}
+.reveal-fact strong { color: var(--ink); }
+
+/* ========= End screen ========= */
+#screen-end {
+  padding: 24px 8px 40px;
+  align-items: center; justify-content: flex-start;
+  text-align: center; gap: 14px;
+}
+.end-title {
+  font-size: 26px; font-weight: 800; margin: 12px 0 0;
+  background: linear-gradient(135deg, var(--gold), var(--pink));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.end-score {
+  font-size: 56px; font-weight: 900; line-height: 1;
+  color: var(--gold);
+  font-feature-settings: "tnum";
+  filter: drop-shadow(0 4px 12px rgba(255,209,102,.3));
+  margin: 8px 0 4px;
+}
+.end-score-max { font-size: 18px; color: var(--ink-3); margin-left: 4px; }
+.end-grade {
+  font-size: 15px; color: var(--ink-2); margin-bottom: 12px;
+}
+.tree {
+  width: 100%;
+  background: rgba(255,255,255,.04);
+  border-radius: 16px;
+  padding: 16px 12px;
+  margin: 8px 0;
+  border: 1px solid rgba(255,255,255,.08);
+}
+.tree h3 {
+  margin: 0 0 12px; font-size: 12px; color: var(--ink-3);
+  letter-spacing: .12em; text-transform: uppercase;
+}
+.tree-row {
+  display: flex; align-items: center;
+  padding: 6px 4px;
+  font-size: 12px;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.tree-row:last-child { border-bottom: 0; }
+.tree-row .pair { flex: 0 0 88px; text-align: left; font-size: 18px; }
+.tree-row .pair .small { font-size: 10px; color: var(--ink-3); display: block; line-height: 1; margin-top: 1px; }
+.tree-row .bar-wrap {
+  flex: 1; position: relative; height: 14px; margin: 0 8px;
+  background: rgba(255,255,255,.06); border-radius: 7px;
+}
+.tree-row .you-mark, .tree-row .actual-mark {
+  position: absolute; top: -2px; bottom: -2px; width: 3px; border-radius: 2px;
+  transform: translateX(-50%);
+}
+.tree-row .you-mark { background: var(--ink); }
+.tree-row .actual-mark { background: var(--gold); box-shadow: 0 0 6px rgba(255,209,102,.7); }
+.tree-row .pts {
+  flex: 0 0 36px; text-align: right; font-weight: 800; color: var(--ink);
+  font-feature-settings: "tnum"; font-size: 13px;
+}
+.legend {
+  display: flex; justify-content: center; gap: 18px; font-size: 11px; color: var(--ink-3);
+  margin-top: 10px;
+}
+.legend .swatch { display: inline-block; width: 12px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 4px; }
+
+.insight {
+  background: linear-gradient(180deg, rgba(123,227,164,.08), rgba(255,255,255,.02));
+  border: 1px solid rgba(123,227,164,.2);
+  border-radius: 16px;
+  padding: 18px 16px;
+  margin: 10px 0;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--ink-2);
+}
+.insight h3 {
+  margin: 0 0 10px; font-size: 13px; color: var(--jade);
+  letter-spacing: .12em; text-transform: uppercase; font-weight: 700;
+}
+.insight strong { color: var(--ink); }
+
+.share-row {
+  display: flex; gap: 10px; width: 100%; flex-wrap: wrap; justify-content: center;
+  margin-top: 4px;
+}
+.share-row .btn { margin: 0; }
+
+footer {
+  margin-top: 16px;
+  font-size: 10px;
+  color: var(--ink-3);
+  letter-spacing: .08em;
+  text-align: center;
+  padding: 8px;
+  line-height: 1.6;
+}
+footer a { color: var(--ink-3); text-decoration: none; border-bottom: 1px dotted var(--ink-3); }
+
+@media (max-height: 680px) {
+  .creature .em { font-size: 44px; }
+  .title-art { font-size: 52px; }
+  h1.brand { font-size: 26px; }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <button class="lang-toggle" id="langToggle" aria-label="Switch language">EN</button>
+
+  <!-- ===== Title screen ===== -->
+  <section class="screen active" id="screen-title">
+    <div class="title-art">
+      <span class="a">🐳</span>
+      <span class="arrow">↔</span>
+      <span class="b">🦛</span>
+    </div>
+    <h1 class="brand" data-i18n="brandTitle">イトコ何億年</h1>
+    <div class="brand-en" data-i18n="brandEn">Cousins · How Many Aeons Ago?</div>
+    <p class="lede" data-i18n="lede">
+      <strong>クジラとカバ</strong>はいとこです。<strong>キノコ</strong>は植物より、あなたに近いです。<br>
+      ふたつの生き物の <strong>「最後の共通祖先」</strong> がいたのは、何年前？<br>
+      地球生命40億年の家族写真を、3分でめくる。
+    </p>
+    <button class="btn" id="startBtn" data-i18n="startBtn">▶ はじめる</button>
+    <div class="title-credit">Pinda Lab · 2026</div>
+  </section>
+
+  <!-- ===== Game screen ===== -->
+  <section class="screen" id="screen-game">
+    <div class="topbar">
+      <span class="round" data-i18n-key="roundLbl"><span data-i18n="roundLbl">第</span> <span id="roundN">1</span> / 5</span>
+      <span class="score"><span id="scoreSofar">0</span> <span data-i18n="ptsLbl">点</span></span>
+    </div>
+    <div class="dots" id="dots"></div>
+
+    <div class="creatures">
+      <div class="creature a">
+        <span class="em" id="emA">🐳</span>
+        <div class="name" id="nameA">クジラ</div>
+        <div class="name-en" id="nameAEn">Whale</div>
+      </div>
+      <div class="versus">↔</div>
+      <div class="creature b">
+        <span class="em" id="emB">🦛</span>
+        <div class="name" id="nameB">カバ</div>
+        <div class="name-en" id="nameBEn">Hippo</div>
+      </div>
+    </div>
+
+    <div class="question" data-i18n="questionTxt">
+      最後の共通祖先がいたのは、<strong>何年前</strong>？
+    </div>
+
+    <div class="timeline-wrap">
+      <div class="guess-readout you-tag" id="guessReadout">
+        <span id="guessVal">100</span><span class="unit" data-i18n="unitMya">百万年前</span>
+        <span class="era-tag" id="guessEra">中生代</span>
+      </div>
+      <div class="timeline" id="timeline">
+        <div class="timeline-mask"></div>
+        <div class="actual-marker" id="actualMarker"></div>
+        <div class="handle" id="handle"></div>
+      </div>
+      <div class="era-labels">
+        <span style="color:var(--era-cz)" data-i18n="eraCz">新生代</span>
+        <span style="color:var(--era-mz)" data-i18n="eraMz">中生代</span>
+        <span style="color:var(--era-pz)" data-i18n="eraPz">古生代</span>
+        <span style="color:var(--era-pr)" data-i18n="eraPr">原生代</span>
+        <span style="color:var(--era-ar)" data-i18n="eraAr">太古代</span>
+      </div>
+    </div>
+
+    <div class="confirm-row" id="confirmRow">
+      <button class="btn" id="confirmBtn" data-i18n="confirmBtn">この時代だと思う</button>
+    </div>
+
+    <div class="reveal" id="reveal">
+      <div class="reveal-head">
+        <span class="lbl" data-i18n="revealLbl">こたえ</span>
+        <span class="pts">+<span id="ptsRound">0</span></span>
+      </div>
+      <div class="reveal-actual">
+        <span data-i18n="actualPrefix">実際は</span>
+        <span class="name"><span id="actualVal">55</span><span class="unit" data-i18n="unitMya">百万年前</span></span>
+      </div>
+      <div class="reveal-error" id="errorTxt">あなたは40My前と推定。誤差15My。</div>
+      <div class="reveal-fact" id="revealFact"></div>
+      <button class="btn" style="width:100%; margin-top:12px;" id="nextBtn" data-i18n="nextBtn">つぎへ →</button>
+    </div>
+  </section>
+
+  <!-- ===== End screen ===== -->
+  <section class="screen" id="screen-end">
+    <h2 class="end-title" data-i18n="endTitle">家族写真、完成。</h2>
+    <div class="end-score">
+      <span id="totalScore">0</span><span class="end-score-max">/500</span>
+    </div>
+    <div class="end-grade" id="endGrade">—</div>
+
+    <div class="tree">
+      <h3 data-i18n="treeHdr">あなたの家系図</h3>
+      <div id="treeRows"></div>
+      <div class="legend">
+        <span><span class="swatch" style="background:var(--ink)"></span><span data-i18n="legendYou">あなた</span></span>
+        <span><span class="swatch" style="background:var(--gold)"></span><span data-i18n="legendActual">実際</span></span>
+      </div>
+    </div>
+
+    <div class="insight">
+      <h3 data-i18n="insightHdr">気づき</h3>
+      <p data-i18n="insightBody">
+        クジラの一番近い親戚は、海の中ではなく <strong>カバ</strong> でした。<br>
+        キノコは植物より <strong>あなた</strong> に近い。生命は1100万世紀ほど前に動物・菌類・植物に分かれました。<br>
+        歩いている犬も、皿のトマトも、靴の中の足も——<strong>全員、いとこ</strong>です。距離が違うだけ。<br>
+        違いを数えるより、共通祖先を探す方が、世界はやさしく見えます。
+      </p>
+    </div>
+
+    <div class="share-row">
+      <button class="btn" id="replayBtn" data-i18n="replayBtn">↻ もう一度</button>
+      <button class="btn btn-secondary" id="shareBtn" data-i18n="shareBtn">共有</button>
+    </div>
+
+    <footer>
+      Sources: <a href="https://timetree.org" target="_blank" rel="noopener">TimeTree.org</a> · Hedges & Kumar 2009.<br>
+      LCA = Last Common Ancestor. ±幅は推定なので答えは目安。<br>
+      <a href="https://pndshch.github.io/" target="_blank" rel="noopener">← Pinda Lab に戻る</a>
+    </footer>
+  </section>
+</div>
+
+<script>
+/* =========================================================
+   いとこ何億年 / Cousins: How Many Aeons Ago?
+   Single-file game · vanilla JS · mobile-first
+   LCA estimates from TimeTree.org / Hedges et al.
+   ========================================================= */
+
+// ----- i18n -----
+const I18N = {
+  ja: {
+    brandTitle: "イトコ何億年",
+    brandEn: "Cousins · How Many Aeons Ago?",
+    lede: '<strong>クジラとカバ</strong>はいとこです。<strong>キノコ</strong>は植物より、あなたに近いです。<br>ふたつの生き物の <strong>「最後の共通祖先」</strong> がいたのは、何年前？<br>地球生命40億年の家族写真を、3分でめくる。',
+    startBtn: "▶ はじめる",
+    roundLbl: "第",
+    ptsLbl: "点",
+    questionTxt: "最後の共通祖先がいたのは、<strong>何年前</strong>？",
+    unitMya: "百万年前",
+    eraCz: "新生代", eraMz: "中生代", eraPz: "古生代", eraPr: "原生代", eraAr: "太古代",
+    confirmBtn: "この時代だと思う",
+    revealLbl: "こたえ",
+    actualPrefix: "実際は",
+    nextBtn: "つぎへ →",
+    endTitle: "家族写真、完成。",
+    treeHdr: "あなたの家系図",
+    legendYou: "あなた", legendActual: "実際",
+    insightHdr: "気づき",
+    insightBody: 'クジラの一番近い親戚は、海の中ではなく <strong>カバ</strong> でした。<br>キノコは植物より <strong>あなた</strong> に近い。生命は1100万世紀ほど前に動物・菌類・植物に分かれました。<br>歩いている犬も、皿のトマトも、靴の中の足も——<strong>全員、いとこ</strong>です。距離が違うだけ。<br>違いを数えるより、共通祖先を探す方が、世界はやさしく見えます。',
+    replayBtn: "↻ もう一度", shareBtn: "共有",
+    grades: [
+      [450, "🌳 樹木のような感覚。あなたは時間を読む。"],
+      [380, "🐢 古生物学者の目。良い直感です。"],
+      [300, "🦎 まだ若い枝。何度かやれば見えてくる。"],
+      [200, "🐣 卵から見上げる宇宙。それでも美しい。"],
+      [0,   "🦠 単細胞からはじめよう。生命みな同じ。"]
+    ],
+    fmtError: (you, actual) => {
+      const diff = Math.abs(you - actual);
+      const fmt = (v) => v >= 1000 ? `${(v/1000).toFixed(1)} Bya` : `${Math.round(v)} Mya`;
+      return `あなた: ${fmt(you)}　／　誤差: ${fmt(diff)}`;
+    },
+    yourEra: "あなた",
+  },
+  en: {
+    brandTitle: "Cousin Aeons",
+    brandEn: "How Many Aeons Ago?",
+    lede: '<strong>Whales and hippos</strong> are cousins. <strong>Mushrooms</strong> are closer to you than to plants.<br>When did two species last share an ancestor?<br>Flip through Earth\'s 4-billion-year family album in 3 minutes.',
+    startBtn: "▶ START",
+    roundLbl: "Round",
+    ptsLbl: "pts",
+    questionTxt: "When did their <strong>last common ancestor</strong> live?",
+    unitMya: " Mya",
+    eraCz: "Cenozoic", eraMz: "Mesozoic", eraPz: "Paleozoic", eraPr: "Proterozoic", eraAr: "Archean",
+    confirmBtn: "Lock it in",
+    revealLbl: "Answer",
+    actualPrefix: "Actually,",
+    nextBtn: "Next →",
+    endTitle: "Family photo: complete.",
+    treeHdr: "Your family tree",
+    legendYou: "you", legendActual: "actual",
+    insightHdr: "Takeaway",
+    insightBody: 'A whale\'s closest relative isn\'t in the ocean — it\'s the <strong>hippo</strong>.<br>A mushroom is closer to <strong>you</strong> than to a plant. Animals and fungi split off together ~1.1 billion years ago.<br>The dog you walked, the tomato on your plate, the foot in your shoe — <strong>all cousins</strong>. Just at different distances.<br>Counting differences shrinks the world. Counting ancestors widens it.',
+    replayBtn: "↻ Again", shareBtn: "Share",
+    grades: [
+      [450, "🌳 Tree-time intuition. You read deep time."],
+      [380, "🐢 A paleontologist's eye. Strong instinct."],
+      [300, "🦎 A young branch. Play again — you'll see."],
+      [200, "🐣 Looking up from inside the egg. Still beautiful."],
+      [0,   "🦠 Start with the single cell. We're all kin."]
+    ],
+    fmtError: (you, actual) => {
+      const diff = Math.abs(you - actual);
+      const fmt = (v) => v >= 1000 ? `${(v/1000).toFixed(1)} Bya` : `${Math.round(v)} Mya`;
+      return `You: ${fmt(you)}  ·  Off by: ${fmt(diff)}`;
+    },
+    yourEra: "you",
+  }
+};
+
+// ----- Species pairs. LCA in million years ago (Mya). -----
+// Sources: TimeTree.org medians (Kumar et al.), Hedges & Kumar 2009.
+const PAIRS = [
+  { aJ: "クジラ", aE: "Whale",   aM: "🐳",
+    bJ: "カバ",   bE: "Hippo",   bM: "🦛", lca: 55,
+    factJ: "<strong>クジラはカバの遠い兄弟</strong>。共通祖先 Indohyus は5500万年前のシカに似た半水生哺乳類。陸から海へ、奇蹄類ではなく偶蹄類の枝が再び水へ戻った。",
+    factE: "<strong>Whales are aquatic hippos.</strong> Their common ancestor, <em>Indohyus</em>, was a deer-sized semi-aquatic mammal 55 Mya. Whales went back to the sea — from inside the even-toed ungulate branch, not from any fish." },
+
+  { aJ: "ヒト", aE: "Human", aM: "🧑",
+    bJ: "チンパンジー", bE: "Chimpanzee", bM: "🐒", lca: 6.4,
+    factJ: "ヒト・チンパンジーの分岐は<strong>約640万年前</strong>。直系の祖先化石はサヘラントロプス（〜700万年前、チャド）が候補。地球史42億年で見ると、ヒトとチンプの距離は1秒未満。",
+    factE: "Human–chimp split: <strong>~6.4 Mya</strong>. Sahelanthropus (~7 Mya, Chad) sits near the split. On Earth's 4.5-billion-year clock, that's less than a second." },
+
+  { aJ: "ヒト", aE: "Human", aM: "🧑",
+    bJ: "シイタケ", bE: "Mushroom", bM: "🍄", lca: 1105,
+    factJ: "<strong>キノコは植物よりあなたに近い</strong>。動物と菌類は11億年前に共通祖先（オピストコンタ）から分岐。植物との分岐はもっと古い（約16億年前）。あなたが食べる椎茸は、遠縁のいとこ。",
+    factE: "<strong>Mushrooms are closer to you than to plants.</strong> Animals and fungi split from a shared ancestor (Opisthokonta) ~1.1 Bya. Plants branched off even earlier (~1.6 Bya). The mushroom on your plate is family." },
+
+  { aJ: "鳥", aE: "Bird", aM: "🐦",
+    bJ: "ワニ", bE: "Crocodile", bM: "🐊", lca: 246,
+    factJ: "<strong>ワニの一番近い生きた親戚はトカゲではなく鳥</strong>。両者は『主竜類』として2億4600万年前から同じ枝。恐竜は鳥として今も生きている。",
+    factE: "<strong>A crocodile's closest living relative is a bird</strong>, not a lizard. Both are 'archosaurs', sharing a 246-Mya branch. Dinosaurs never died — they fly." },
+
+  { aJ: "ヒト", aE: "Human", aM: "🧑",
+    bJ: "ネズミ", bE: "Mouse", bM: "🐭", lca: 87,
+    factJ: "<strong>あなたとネズミは8700万年前に分岐</strong>。恐竜が滅びる前のこと。だから医学はネズミから多くを学べる——同じ哺乳類の枝の、近い小枝。",
+    factE: "<strong>You and a mouse split 87 Mya</strong> — before the dinosaurs fell. That closeness is why mouse models work for human medicine." },
+
+  { aJ: "イヌ", aE: "Dog", aM: "🐶",
+    bJ: "ネコ", bE: "Cat", bM: "🐱", lca: 54,
+    factJ: "犬と猫は<strong>5400万年前に分岐</strong>。共通祖先 Miacis はイタチに似た樹上性の食肉目。家の中の犬猫戦争は、5400万年の家族喧嘩。",
+    factE: "Dogs and cats diverged <strong>54 Mya</strong>. Their common ancestor <em>Miacis</em> was a tree-dwelling weasel-like carnivore. Every cat-vs-dog fight is a 54-million-year family quarrel." },
+
+  { aJ: "タコ", aE: "Octopus", aM: "🐙",
+    bJ: "ヒト", bE: "Human", bM: "🧑", lca: 797,
+    factJ: "<strong>タコとヒトの共通祖先は7億9700万年前</strong>のミミズに似た蠕虫。タコの目は脊椎動物の目とは独立に進化した（収斂進化）。同じ問題に同じ答えを出す——血の繋がりがなくても。",
+    factE: "<strong>Octopus and human split 797 Mya</strong>, when our shared ancestor was a worm-like creature. The octopus eye evolved independently of yours — same answer, separate solution." },
+
+  { aJ: "ヒト", aE: "Human", aM: "🧑",
+    bJ: "バナナ", bE: "Banana", bM: "🍌", lca: 1496,
+    factJ: "<strong>あなたはバナナと約60%の遺伝子を共有</strong>する（ハウスキーピング遺伝子）。共通祖先は15億年前の単細胞真核生物。朝食は遠い親戚。",
+    factE: "<strong>You share ~60% of your genes with a banana</strong> (housekeeping genes). Common ancestor: a single-celled eukaryote 1.5 Bya. Breakfast is a distant relative." },
+
+  { aJ: "コウモリ", aE: "Bat", aM: "🦇",
+    bJ: "クジラ", bE: "Whale", bM: "🐳", lca: 78,
+    factJ: "コウモリとクジラは<strong>7800万年前の共通祖先</strong>を持つ。両者は独立にエコロケーション（音響定位）を進化させた——遺伝子レベルでも同じ変異が見つかる。進化は同じ問題を二度解いた。",
+    factE: "Bats and whales share an ancestor <strong>78 Mya</strong>. Both independently evolved echolocation — and converged on identical genetic mutations. Evolution solved the same puzzle twice." },
+
+  { aJ: "ペンギン", aE: "Penguin", aM: "🐧",
+    bJ: "ハチドリ", bE: "Hummingbird", bM: "🐦", lca: 73,
+    factJ: "ペンギンとハチドリの分岐は<strong>約7300万年前</strong>。氷の海を泳ぐ翼と、ホバリングする翼は、白亜紀末に同じ枝から分かれた。",
+    factE: "Penguin and hummingbird split <strong>~73 Mya</strong>. The wing that swims through ice and the wing that hovers came from the same Cretaceous branch." },
+
+  { aJ: "クマ", aE: "Bear", aM: "🐻",
+    bJ: "アザラシ", bE: "Seal", bM: "🦭", lca: 42,
+    factJ: "<strong>アザラシは海に戻ったクマの仲間</strong>。約4200万年前、犬型の共通祖先から分かれた。水族館で見るあの愛らしい姿は、熊の遠い親戚。",
+    factE: "<strong>Seals are bears that went back to the sea</strong>. Both descend from a dog-like ancestor 42 Mya. The seal at the aquarium is a maritime cousin of the grizzly." },
+
+  { aJ: "クラゲ", aE: "Jellyfish", aM: "🪼",
+    bJ: "ヒト", bE: "Human", bM: "🧑", lca: 824,
+    factJ: "クラゲとヒトの共通祖先は<strong>8億2400万年前</strong>。脳も骨もまだ生まれていなかった海の中で、ふたつの設計図が分かれた。",
+    factE: "Jellyfish and humans split <strong>824 Mya</strong>, in a sea before brains, before bones. Two body plans branched from a single soft thing." },
+
+  { aJ: "サメ", aE: "Shark", aM: "🦈",
+    bJ: "マグロ", bE: "Tuna", bM: "🐟", lca: 462,
+    factJ: "<strong>サメとマグロは同じ『魚』ではない</strong>。サメは軟骨魚、マグロは硬骨魚で、4億6200万年前の魚らしき何かから分岐。あなた（哺乳類）はマグロにより近い。",
+    factE: "<strong>Sharks and tunas aren't really the same kind of fish</strong>. Cartilaginous vs. bony — split 462 Mya. You (a mammal) are closer to tuna than tuna is to shark." },
+
+  { aJ: "ヘビ", aE: "Snake", aM: "🐍",
+    bJ: "トカゲ", bE: "Lizard", bM: "🦎", lca: 167,
+    factJ: "ヘビは<strong>足を失ったトカゲ</strong>。1億6700万年前、ジュラ紀の地中生活への適応として手足を捨てた。クジラの逆——海ではなく地下へ。",
+    factE: "Snakes are <strong>lizards that lost their legs</strong> 167 Mya, adapting to underground life. The reverse of whales: not back to sea, but into the soil." },
+
+  { aJ: "ハチ", aE: "Bee", aM: "🐝",
+    bJ: "カニ", bE: "Crab", bM: "🦀", lca: 568,
+    factJ: "ハチとカニは<strong>5億6800万年前の共通祖先</strong>を持つ汎甲殻類の親戚。陸の昆虫は『水から出てきた小さなエビ』とも言える。",
+    factE: "Bees and crabs are <strong>pancrustaceans</strong> sharing an ancestor 568 Mya. Land insects are essentially shrimp that walked out of the sea." },
+
+  { aJ: "イチョウ", aE: "Ginkgo", aM: "🌳",
+    bJ: "タンポポ", bE: "Dandelion", bM: "🌼", lca: 313,
+    factJ: "イチョウ（裸子植物）とタンポポ（被子植物）は<strong>3億1300万年前</strong>に分岐。一方は2億年姿が変わらず『生きた化石』に。もう一方は花を発明し世界を覆った。",
+    factE: "Ginkgo and dandelion (gymnosperm vs. angiosperm) split <strong>313 Mya</strong>. One stayed nearly unchanged for 200 million years; the other invented the flower." },
+
+  { aJ: "ヒト", aE: "Human", aM: "🧑",
+    bJ: "シーラカンス", bE: "Coelacanth", bM: "🐟", lca: 414,
+    factJ: "<strong>あなたはマグロよりシーラカンスに近い</strong>。シーラカンスは肉鰭類、つまり手足を生やす祖先の系譜。あなたの腕は、深海に住む親戚の鰭の続き。",
+    factE: "<strong>You're closer to a coelacanth than a tuna is.</strong> Coelacanths are sarcopterygians — the lobe-finned line that grew legs. Your arm is the continuation of a deep-sea cousin's fin." },
+];
+
+// ----- Time scale: log scale from 1 to 4000 Mya -----
+const T_MIN = 1;     // 1 Mya
+const T_MAX = 4000;  // 4 Bya
+function tToFrac(t) {
+  return (Math.log10(t) - Math.log10(T_MIN)) / (Math.log10(T_MAX) - Math.log10(T_MIN));
+}
+function fracToT(f) {
+  const lt = Math.log10(T_MIN) + f * (Math.log10(T_MAX) - Math.log10(T_MIN));
+  return Math.pow(10, lt);
+}
+
+// Era boundaries (Mya): Cz 0–66, Mz 66–252, Pz 252–541, Pr 541–2500, Ar 2500+
+const ERAS = [
+  { name: "cz", start: 0,    end: 66,   color: "var(--era-cz)", labelKey: "eraCz" },
+  { name: "mz", start: 66,   end: 252,  color: "var(--era-mz)", labelKey: "eraMz" },
+  { name: "pz", start: 252,  end: 541,  color: "var(--era-pz)", labelKey: "eraPz" },
+  { name: "pr", start: 541,  end: 2500, color: "var(--era-pr)", labelKey: "eraPr" },
+  { name: "ar", start: 2500, end: 4000, color: "var(--era-ar)", labelKey: "eraAr" },
+];
+function eraOf(t) {
+  for (const e of ERAS) if (t >= e.start && t < e.end) return e;
+  return ERAS[ERAS.length - 1];
+}
+
+function setEraVars() {
+  // Compute % positions for era boundaries on the log scale
+  const root = document.documentElement.style;
+  root.setProperty("--cz", (tToFrac(66)   * 100).toFixed(2) + "%");
+  root.setProperty("--mz", (tToFrac(252)  * 100).toFixed(2) + "%");
+  root.setProperty("--pz", (tToFrac(541)  * 100).toFixed(2) + "%");
+  root.setProperty("--pr", (tToFrac(2500) * 100).toFixed(2) + "%");
+}
+setEraVars();
+
+// ----- State -----
+let state = {
+  lang: "ja",
+  rounds: [],         // selected pairs
+  current: 0,
+  guesses: [],        // {pair, you, actual, pts}
+  guessT: 100,        // current slider value, Mya
+  total: 0,
+  locked: false,
+};
+
+// Keep first round = whale↔hippo (signature reveal); randomize the rest.
+function pickRounds() {
+  const signature = PAIRS[0];
+  const rest = PAIRS.slice(1).slice();
+  // Fisher-Yates
+  for (let i = rest.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [rest[i], rest[j]] = [rest[j], rest[i]];
+  }
+  // Pick 4 from rest, ensuring at least one deep-time pair (lca >= 700)
+  const picked = [];
+  let hasDeep = false;
+  for (const p of rest) {
+    if (picked.length >= 4) break;
+    picked.push(p);
+    if (p.lca >= 700) hasDeep = true;
+  }
+  if (!hasDeep) {
+    // swap last with first deep-time pair
+    const deep = rest.find(p => p.lca >= 700 && !picked.includes(p));
+    if (deep) picked[picked.length - 1] = deep;
+  }
+  return [signature, ...picked];
+}
+
+// ----- DOM helpers -----
+const $ = (id) => document.getElementById(id);
+function show(scrId) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  $(scrId).classList.add("active");
+  window.scrollTo(0, 0);
+}
+
+// ----- Lang switching -----
+function applyLang() {
+  const t = I18N[state.lang];
+  document.documentElement.lang = state.lang;
+  $("langToggle").textContent = state.lang === "ja" ? "EN" : "JP";
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.dataset.i18n;
+    if (t[k] !== undefined) {
+      if (typeof t[k] === "string") {
+        if (k === "lede" || k === "questionTxt" || k === "insightBody") el.innerHTML = t[k];
+        else el.textContent = t[k];
+      }
+    }
+  });
+}
+$("langToggle").addEventListener("click", () => {
+  state.lang = state.lang === "ja" ? "en" : "ja";
+  applyLang();
+  // Re-render dynamic bits if mid-game
+  if ($("screen-game").classList.contains("active")) {
+    renderRound();
+    if (state.locked) renderReveal(state.guesses[state.guesses.length - 1]);
+  }
+  if ($("screen-end").classList.contains("active")) renderEnd();
+  updateGuessReadout();
+});
+
+// ----- Title -> Game -----
+$("startBtn").addEventListener("click", () => {
+  state.rounds = pickRounds();
+  state.current = 0;
+  state.guesses = [];
+  state.total = 0;
+  startRound();
+  show("screen-game");
+});
+
+// ----- Render round -----
+function startRound() {
+  state.guessT = 100; // start in mid-Mesozoic
+  state.locked = false;
+  $("reveal").classList.remove("show");
+  $("actualMarker").classList.remove("show");
+  $("confirmRow").style.display = "flex";
+  renderRound();
+  renderHandle();
+  updateGuessReadout();
+  renderDots();
+  renderTicks();
+}
+
+function renderRound() {
+  const t = I18N[state.lang];
+  const pair = state.rounds[state.current];
+  $("emA").textContent = pair.aM;
+  $("emB").textContent = pair.bM;
+  $("nameA").textContent  = state.lang === "ja" ? pair.aJ : pair.aE;
+  $("nameAEn").textContent = state.lang === "ja" ? pair.aE : pair.aJ;
+  $("nameB").textContent  = state.lang === "ja" ? pair.bJ : pair.bE;
+  $("nameBEn").textContent = state.lang === "ja" ? pair.bE : pair.bJ;
+  $("roundN").textContent = String(state.current + 1);
+  $("scoreSofar").textContent = state.total;
+}
+
+function renderDots() {
+  const dots = $("dots");
+  dots.innerHTML = "";
+  for (let i = 0; i < state.rounds.length; i++) {
+    const d = document.createElement("div");
+    d.className = "dot";
+    if (i < state.current) d.classList.add("done");
+    else if (i === state.current) d.classList.add("active");
+    dots.appendChild(d);
+  }
+}
+
+// Render major ticks on the timeline
+function renderTicks() {
+  // Remove old ticks
+  document.querySelectorAll(".tick-major").forEach(n => n.remove());
+  const tl = $("timeline");
+  const marks = [10, 100, 1000];
+  marks.forEach(m => {
+    const tick = document.createElement("div");
+    tick.className = "tick-major";
+    tick.style.left = (tToFrac(m) * 100).toFixed(2) + "%";
+    const lbl = document.createElement("div");
+    lbl.className = "tlabel";
+    lbl.textContent = m >= 1000 ? `${m/1000} Bya` : `${m} Mya`;
+    tick.appendChild(lbl);
+    tl.appendChild(tick);
+  });
+}
+
+function renderHandle() {
+  const f = tToFrac(state.guessT);
+  $("handle").style.left = (f * 100).toFixed(2) + "%";
+}
+
+function updateGuessReadout() {
+  const t = I18N[state.lang];
+  const v = state.guessT;
+  let display;
+  if (v >= 1000) display = (v / 1000).toFixed(1).replace(/\.0$/, "") + "B";
+  else if (v >= 100) display = Math.round(v);
+  else if (v >= 10) display = v.toFixed(0);
+  else display = v.toFixed(1);
+  $("guessVal").textContent = display;
+  // Era tag
+  const era = eraOf(v);
+  $("guessEra").textContent = t[era.labelKey];
+  $("guessEra").style.background = "color-mix(in oklab, " + era.color + " 30%, transparent)";
+  $("guessEra").style.color = era.color;
+  // Unit
+  document.querySelectorAll('.guess-readout .unit').forEach(u => u.textContent = t.unitMya);
+}
+
+// ----- Slider drag -----
+const tl = $("timeline");
+let dragging = false;
+function setFromClientX(clientX) {
+  const rect = tl.getBoundingClientRect();
+  const f = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+  state.guessT = fracToT(f);
+  renderHandle();
+  updateGuessReadout();
+}
+tl.addEventListener("pointerdown", e => {
+  if (state.locked) return;
+  dragging = true;
+  tl.setPointerCapture(e.pointerId);
+  setFromClientX(e.clientX);
+});
+tl.addEventListener("pointermove", e => {
+  if (!dragging) return;
+  setFromClientX(e.clientX);
+});
+tl.addEventListener("pointerup", e => { dragging = false; });
+tl.addEventListener("pointercancel", () => { dragging = false; });
+
+// ----- Confirm / reveal -----
+function scoreFor(youT, actualT) {
+  // log error in orders of magnitude (with floor on tiny vals)
+  const a = Math.max(0.5, youT);
+  const b = Math.max(0.5, actualT);
+  const oerr = Math.abs(Math.log10(a) - Math.log10(b));
+  // Perfect = 100 pts, half-decade off = 70, decade off = 40, two decades = 0.
+  const pts = Math.max(0, Math.round(100 - oerr * 60));
+  return pts;
+}
+
+$("confirmBtn").addEventListener("click", () => {
+  if (state.locked) return;
+  state.locked = true;
+  const pair = state.rounds[state.current];
+  const pts = scoreFor(state.guessT, pair.lca);
+  state.total += pts;
+  const result = { pair, you: state.guessT, actual: pair.lca, pts };
+  state.guesses.push(result);
+  $("confirmRow").style.display = "none";
+  renderReveal(result);
+  $("scoreSofar").textContent = state.total;
+});
+
+function renderReveal(result) {
+  const t = I18N[state.lang];
+  const am = $("actualMarker");
+  am.style.left = (tToFrac(result.actual) * 100).toFixed(2) + "%";
+  // small delay for animation
+  requestAnimationFrame(() => am.classList.add("show"));
+
+  const fmtMya = (v) => v >= 1000 ? `${(v/1000).toFixed(1)} B` : (v >= 100 ? Math.round(v) : v.toFixed(v >= 10 ? 0 : 1));
+  $("actualVal").textContent = fmtMya(result.actual);
+  $("ptsRound").textContent = result.pts;
+  $("errorTxt").textContent = t.fmtError(result.you, result.actual);
+  $("revealFact").innerHTML = state.lang === "ja" ? result.pair.factJ : result.pair.factE;
+  $("reveal").classList.add("show");
+}
+
+$("nextBtn").addEventListener("click", () => {
+  state.current++;
+  if (state.current >= state.rounds.length) {
+    show("screen-end");
+    renderEnd();
+  } else {
+    startRound();
+  }
+});
+
+// ----- End screen -----
+function renderEnd() {
+  const t = I18N[state.lang];
+  $("totalScore").textContent = state.total;
+
+  // grade
+  let grade = t.grades[t.grades.length - 1][1];
+  for (const [thr, txt] of t.grades) { if (state.total >= thr) { grade = txt; break; } }
+  $("endGrade").textContent = grade;
+
+  // tree rows
+  const wrap = $("treeRows");
+  wrap.innerHTML = "";
+  state.guesses.forEach(g => {
+    const row = document.createElement("div");
+    row.className = "tree-row";
+    const aName = state.lang === "ja" ? g.pair.aJ : g.pair.aE;
+    const bName = state.lang === "ja" ? g.pair.bJ : g.pair.bE;
+    row.innerHTML = `
+      <div class="pair">${g.pair.aM}${g.pair.bM}<span class="small">${aName}·${bName}</span></div>
+      <div class="bar-wrap">
+        <div class="you-mark" style="left:${(tToFrac(g.you) * 100).toFixed(2)}%"></div>
+        <div class="actual-mark" style="left:${(tToFrac(g.actual) * 100).toFixed(2)}%"></div>
+      </div>
+      <div class="pts">${g.pts}</div>
+    `;
+    wrap.appendChild(row);
+  });
+}
+
+$("replayBtn").addEventListener("click", () => {
+  state.rounds = pickRounds();
+  state.current = 0;
+  state.guesses = [];
+  state.total = 0;
+  startRound();
+  show("screen-game");
+});
+
+$("shareBtn").addEventListener("click", async () => {
+  const t = I18N[state.lang];
+  const txt = state.lang === "ja"
+    ? `イトコ何億年: ${state.total}/500点 🌳\n${state.guesses.map(g => `${g.pair.aM}${g.pair.bM} +${g.pts}`).join("  ")}\nhttps://pndshch.github.io/itoko-aeons/`
+    : `Cousin Aeons: ${state.total}/500 🌳\n${state.guesses.map(g => `${g.pair.aM}${g.pair.bM} +${g.pts}`).join("  ")}\nhttps://pndshch.github.io/itoko-aeons/`;
+  if (navigator.share) {
+    try { await navigator.share({ text: txt }); } catch(e) {}
+  } else {
+    try {
+      await navigator.clipboard.writeText(txt);
+      $("shareBtn").textContent = state.lang === "ja" ? "コピーしました" : "Copied";
+      setTimeout(() => applyLang(), 1500);
+    } catch(e) { alert(txt); }
+  }
+});
+
+// Initial paint
+applyLang();
+renderTicks();
+renderHandle();
+updateGuessReadout();
+</script>
+</body>
+</html>
